@@ -62,6 +62,12 @@ func TestParse(t *testing.T) {
 			want:    Notification{codexAppName, permissionTitle, "mcp__a__b"},
 		},
 		{
+			name:    "codex permission request with non-string command",
+			parse:   ParseCodexHook,
+			payload: `{"hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":["ls","-l"],"description":"list files"}}`,
+			want:    Notification{codexAppName, permissionTitle, "Bash: list files"},
+		},
+		{
 			name:    "codex permission request without tool",
 			parse:   ParseCodexHook,
 			payload: `{"hook_event_name":"PermissionRequest"}`,
@@ -86,6 +92,47 @@ func TestParse(t *testing.T) {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
 			}
 			if got != tt.want {
+				t.Errorf("got %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSanitize(t *testing.T) {
+	tests := []struct {
+		name string
+		goos string
+		in   Notification
+		want Notification
+	}{
+		{
+			name: "linux escapes markup in the body only",
+			goos: "linux",
+			in:   Notification{codexAppName, "<a> & b", "List<String> && echo"},
+			want: Notification{codexAppName, "<a> & b", "List&lt;String&gt; &amp;&amp; echo"},
+		},
+		{
+			name: "linux protects leading hyphens",
+			goos: "linux",
+			in:   Notification{codexAppName, "-t", "- fixed"},
+			want: Notification{codexAppName, " -t", " - fixed"},
+		},
+		{
+			name: "windows neutralizes powershell and cdata",
+			goos: "windows",
+			in:   Notification{codexAppName, "a\r\n\"@ $x", "']]>' $(calc) `n"},
+			want: Notification{codexAppName, "a  \"@ ＄x", "']] >' ＄(calc) 'n"},
+		},
+		{
+			name: "darwin is unchanged",
+			goos: "darwin",
+			in:   Notification{codexAppName, "-t", "<a> $x"},
+			want: Notification{codexAppName, "-t", "<a> $x"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := sanitize(tt.goos, tt.in); got != tt.want {
 				t.Errorf("got %+v, want %+v", got, tt.want)
 			}
 		})

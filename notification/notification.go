@@ -5,7 +5,9 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"runtime"
 	"strings"
+	"unicode"
 
 	"github.com/gen2brain/beeep"
 )
@@ -36,7 +38,51 @@ type Notification struct {
 // Send shows n on the desktop.
 func Send(n Notification) error {
 	beeep.AppName = n.AppName
+	n = sanitize(runtime.GOOS, n)
 	return beeep.Notify(n.Title, n.Body, "")
+}
+
+// sanitize makes the title and the body, which may come from an agent, safe to
+// pass to the notification backends of goos.
+func sanitize(goos string, n Notification) Notification {
+	switch goos {
+	case "windows":
+		n.Title = sanitizeWindows(n.Title)
+		n.Body = sanitizeWindows(n.Body)
+	case "linux", "freebsd", "netbsd", "openbsd", "illumos":
+		// Notification servers interpret the body, but not the title, as markup.
+		n.Body = markupEscaper.Replace(n.Body)
+		n.Title = protectOption(n.Title)
+		n.Body = protectOption(n.Body)
+	}
+	return n
+}
+
+var markupEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
+
+// protectOption keeps notify-send, which beeep falls back to, from parsing s as an option.
+func protectOption(s string) string {
+	if strings.HasPrefix(s, "-") {
+		return " " + s
+	}
+	return s
+}
+
+// windowsReplacer replaces the sequences which can turn text into code. The
+// toast library may embed it in an expandable here-string of a PowerShell
+// script, inside a CDATA section.
+var windowsReplacer = strings.NewReplacer("$", "＄", "`", "'", "]]>", "]] >")
+
+// sanitizeWindows also removes line breaks and other control characters,
+// because a line break can terminate the here-string.
+func sanitizeWindows(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, s)
+	return windowsReplacer.Replace(s)
 }
 
 // hookPayload is the input of the hooks. Only the fields used for notifications are declared.
@@ -109,10 +155,9 @@ func describeTool(name string, input json.RawMessage) string {
 		Description string `json:"description"`
 		Command     string `json:"command"`
 	}
-	// The detail is optional, so inputs of other shapes are ignored.
-	if err := json.Unmarshal(input, &in); err != nil {
-		return name
-	}
+	// The detail is optional. Unmarshal fills the fields of the expected type even
+	// if it returns an error for the others, so the error is ignored.
+	_ = json.Unmarshal(input, &in)
 	detail := cmp.Or(in.Description, in.Command)
 	if name == "" || detail == "" {
 		return cmp.Or(name, detail)
