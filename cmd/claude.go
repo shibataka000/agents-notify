@@ -3,7 +3,7 @@ package cmd
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/shibataka000/agents-notify/hooks/claude"
+	"github.com/shibataka000/agent-notify/hooks/claude"
 )
 
 func newClaudeCommand(send SendFunc) *cobra.Command {

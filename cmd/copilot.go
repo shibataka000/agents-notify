@@ -3,7 +3,7 @@ package cmd
 import (
 	"github.com/spf13/cobra"
 
-	"github.com/shibataka000/agents-notify/hooks/copilot"
+	"github.com/shibataka000/agent-notify/hooks/copilot"
 )
 
 func newCopilotCommand(send SendFunc) *cobra.Command {
