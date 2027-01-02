@@ -6,7 +6,7 @@ import (
 	"github.com/shibataka000/agent-notify/hooks/claude"
 )
 
-func newClaudeCommand(send SendFunc) *cobra.Command {
+func newClaudeCommand(send NotifyFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   "claude",
 		Short: "Handle a Claude Code hook from stdin",

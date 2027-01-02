@@ -9,8 +9,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// SendFunc sends a desktop notification on behalf of appName.
-type SendFunc func(appName, title, message string) error
+// NotifyFunc sends a desktop notification on behalf of appName.
+type NotifyFunc func(appName, title, message string) error
 
 // inputPayload is the input of a hook of a coding agent.
 type inputPayload interface {
@@ -19,7 +19,7 @@ type inputPayload interface {
 }
 
 // NewRootCommand returns the root command which sends notifications with send.
-func NewRootCommand(send SendFunc) *cobra.Command {
+func NewRootCommand(send NotifyFunc) *cobra.Command {
 	root := &cobra.Command{
 		Use:          "agent-notify",
 		Short:        "Send desktop notifications for the hooks of coding agents",
@@ -34,7 +34,7 @@ func NewRootCommand(send SendFunc) *cobra.Command {
 }
 
 // notify reads the payload of type T from r and sends the notification.
-func notify[T inputPayload](r io.Reader, appName string, send SendFunc) error {
+func notify[T inputPayload](r io.Reader, appName string, f NotifyFunc) error {
 	data, err := io.ReadAll(r)
 	if err != nil {
 		return err
@@ -43,5 +43,5 @@ func notify[T inputPayload](r io.Reader, appName string, send SendFunc) error {
 	if err := json.Unmarshal(data, &p); err != nil {
 		return fmt.Errorf("parse payload: %w", err)
 	}
-	return send(appName, p.NotifyTitle(), p.NotifyMessage())
+	return f(appName, p.NotifyTitle(), p.NotifyMessage())
 }

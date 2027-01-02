@@ -6,7 +6,7 @@ import (
 	"github.com/shibataka000/agent-notify/hooks/codex"
 )
 
-func newCodexCommand(send SendFunc) *cobra.Command {
+func newCodexCommand(send NotifyFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   "codex",
 		Short: "Handle a Codex hook from stdin",

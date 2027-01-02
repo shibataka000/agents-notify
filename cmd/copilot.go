@@ -6,7 +6,7 @@ import (
 	"github.com/shibataka000/agent-notify/hooks/copilot"
 )
 
-func newCopilotCommand(send SendFunc) *cobra.Command {
+func newCopilotCommand(send NotifyFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   "copilot",
 		Short: "Handle a GitHub Copilot CLI hook from stdin",
