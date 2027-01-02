@@ -11,13 +11,13 @@ import (
 
 func main() {
 	// Exit status 2 is avoided because hooks may treat it as a denial.
-	if err := cmd.NewRootCommand(send).Execute(); err != nil {
+	if err := cmd.NewRootCommand(notify).Execute(); err != nil {
 		os.Exit(1)
 	}
 }
 
-// send shows a notification on the desktop.
-func send(appName, title, message string) error {
+// notify shows a notification on the desktop.
+func notify(appName, title, message string) error {
 	beeep.AppName = appName
 	return beeep.Notify(title, message, "")
 }
