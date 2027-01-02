@@ -1,4 +1,4 @@
-// Command agents-notify sends desktop notifications for the hooks of coding agents.
+// Command agent-notify sends desktop notifications for the hooks of coding agents.
 package main
 
 import (
@@ -6,7 +6,7 @@ import (
 
 	"github.com/gen2brain/beeep"
 
-	"github.com/shibataka000/agents-notify/cmd"
+	"github.com/shibataka000/agent-notify/cmd"
 )
 
 func main() {

@@ -1,4 +1,4 @@
-// Package cmd defines the command line interface of agents-notify.
+// Package cmd defines the command line interface of agent-notify.
 package cmd
 
 import (
@@ -21,7 +21,7 @@ type inputPayload interface {
 // NewRootCommand returns the root command which sends notifications with send.
 func NewRootCommand(send SendFunc) *cobra.Command {
 	root := &cobra.Command{
-		Use:          "agents-notify",
+		Use:          "agent-notify",
 		Short:        "Send desktop notifications for the hooks of coding agents",
 		SilenceUsage: true,
 	}

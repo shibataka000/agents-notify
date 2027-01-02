@@ -1,4 +1,4 @@
-module github.com/shibataka000/agents-notify
+module github.com/shibataka000/agent-notify
 
 go 1.27
 
