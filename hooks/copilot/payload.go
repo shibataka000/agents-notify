@@ -1,4 +1,4 @@
-// Package copilot handles the input payloads of GitHub Copilot CLI hooks.
+// Package copilot handles the input payloads of GitHub Copilot hooks.
 //
 // The hooks must be configured with PascalCase event names, otherwise the
 // payloads have no event name.
@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 )
 
-// InputPayload is the input of a GitHub Copilot CLI hook.
+// InputPayload is the input of a GitHub Copilot hook.
 // Only the fields used for notifications are declared.
 type InputPayload struct {
 	HookEventName string `json:"hook_event_name"`
