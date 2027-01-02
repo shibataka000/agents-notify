@@ -6,33 +6,32 @@ import (
 	"io"
 	"strings"
 	"testing"
-
-	"github.com/shibataka000/agents-notify/notification"
 )
 
 func TestRootCommand(t *testing.T) {
-	const stop = `{"hook_event_name":"Stop"}`
+	const stop = `{"hook_event_name":"Stop","last_assistant_message":"done"}`
+	type notification struct{ appName, title, message string }
 	tests := []struct {
 		name    string
 		args    []string
 		stdin   string
 		sendErr error
-		wantApp string
+		want    notification
 		wantErr bool
 	}{
-		{name: "claude", args: []string{"claude"}, stdin: stop, wantApp: "Claude Code"},
-		{name: "copilot", args: []string{"copilot"}, stdin: stop, wantApp: "GitHub Copilot CLI"},
-		{name: "codex notify", args: []string{"codex", `{"type":"agent-turn-complete"}`}, wantApp: "Codex"},
-		{name: "codex hook", args: []string{"codex"}, stdin: `{"hook_event_name":"PermissionRequest"}`, wantApp: "Codex"},
-		{name: "send failure", args: []string{"claude"}, stdin: stop, sendErr: errors.New("failed"), wantApp: "Claude Code", wantErr: true},
+		{name: "claude", args: []string{"claude"}, stdin: stop, want: notification{"Claude Code", "Stop", "done"}},
+		{name: "codex", args: []string{"codex"}, stdin: stop, want: notification{"Codex", "Stop", "done"}},
+		{name: "copilot", args: []string{"copilot"}, stdin: stop, want: notification{"GitHub Copilot CLI", "Stop", ""}},
+		{name: "send failure", args: []string{"claude"}, stdin: stop, sendErr: errors.New("failed"), want: notification{"Claude Code", "Stop", "done"}, wantErr: true},
 		{name: "invalid payload", args: []string{"claude"}, stdin: "x", wantErr: true},
-		{name: "too many arguments", args: []string{"codex", "a", "b"}, wantErr: true},
+		{name: "empty payload", args: []string{"codex"}, wantErr: true},
+		{name: "codex argument", args: []string{"codex", stop}, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			var app string
-			root := NewRootCommand(func(n notification.Notification) error {
-				app = n.AppName
+			var got notification
+			root := NewRootCommand(func(appName, title, message string) error {
+				got = notification{appName, title, message}
 				return tt.sendErr
 			})
 			var stdout bytes.Buffer
@@ -44,8 +43,8 @@ func TestRootCommand(t *testing.T) {
 			if err := root.Execute(); (err != nil) != tt.wantErr {
 				t.Fatalf("error = %v, wantErr %v", err, tt.wantErr)
 			}
-			if app != tt.wantApp {
-				t.Errorf("app name = %q, want %q", app, tt.wantApp)
+			if got != tt.want {
+				t.Errorf("got %+v, want %+v", got, tt.want)
 			}
 			if stdout.Len() != 0 {
 				t.Errorf("stdout = %q, want empty", stdout.String())

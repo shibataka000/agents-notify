@@ -2,21 +2,27 @@
 package cmd
 
 import (
+	"encoding/json"
+	"fmt"
 	"io"
 
 	"github.com/spf13/cobra"
-
-	"github.com/shibataka000/agents-notify/notification"
 )
 
-// SendFunc sends a desktop notification.
-type SendFunc func(notification.Notification) error
+// SendFunc sends a desktop notification on behalf of appName.
+type SendFunc func(appName, title, message string) error
+
+// inputPayload is the input of a hook of a coding agent.
+type inputPayload interface {
+	NotifyTitle() string
+	NotifyMessage() string
+}
 
 // NewRootCommand returns the root command which sends notifications with send.
 func NewRootCommand(send SendFunc) *cobra.Command {
 	root := &cobra.Command{
 		Use:          "agents-notify",
-		Short:        "Notify the user when a coding agent is waiting for input",
+		Short:        "Send desktop notifications for the hooks of coding agents",
 		SilenceUsage: true,
 	}
 	root.AddCommand(
@@ -27,15 +33,15 @@ func NewRootCommand(send SendFunc) *cobra.Command {
 	return root
 }
 
-// notify reads the payload from r, parses it and sends the notification.
-func notify(r io.Reader, parse func([]byte) (notification.Notification, error), send SendFunc) error {
-	payload, err := io.ReadAll(r)
+// notify reads the payload of type T from r and sends the notification.
+func notify[T inputPayload](r io.Reader, appName string, send SendFunc) error {
+	data, err := io.ReadAll(r)
 	if err != nil {
 		return err
 	}
-	n, err := parse(payload)
-	if err != nil {
-		return err
+	var p T
+	if err := json.Unmarshal(data, &p); err != nil {
+		return fmt.Errorf("parse payload: %w", err)
 	}
-	return send(n)
+	return send(appName, p.NotifyTitle(), p.NotifyMessage())
 }
