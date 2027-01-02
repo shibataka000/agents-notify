@@ -6,13 +6,13 @@ import (
 	"github.com/shibataka000/agent-notify/hooks/claude"
 )
 
-func newClaudeCommand(send SendFunc) *cobra.Command {
+func newClaudeCommand(notify NotifyFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   "claude",
 		Short: "Handle a Claude Code hook from stdin",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return notify[claude.InputPayload](cmd.InOrStdin(), "Claude Code", send)
+			return handleHook[claude.InputPayload](cmd.InOrStdin(), "Claude Code", notify)
 		},
 	}
 }

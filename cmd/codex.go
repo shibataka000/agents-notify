@@ -6,13 +6,13 @@ import (
 	"github.com/shibataka000/agent-notify/hooks/codex"
 )
 
-func newCodexCommand(send SendFunc) *cobra.Command {
+func newCodexCommand(notify NotifyFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   "codex",
 		Short: "Handle a Codex hook from stdin",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return notify[codex.InputPayload](cmd.InOrStdin(), "Codex", send)
+			return handleHook[codex.InputPayload](cmd.InOrStdin(), "Codex", notify)
 		},
 	}
 }
