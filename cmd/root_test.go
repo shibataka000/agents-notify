@@ -21,7 +21,7 @@ func TestRootCommand(t *testing.T) {
 	}{
 		{name: "claude", args: []string{"claude"}, stdin: stop, want: notification{"Claude Code", "Stop", "done"}},
 		{name: "codex", args: []string{"codex"}, stdin: stop, want: notification{"Codex", "Stop", "done"}},
-		{name: "copilot", args: []string{"copilot"}, stdin: stop, want: notification{"GitHub Copilot CLI", "Stop", ""}},
+		{name: "copilot", args: []string{"copilot"}, stdin: stop, want: notification{"GitHub Copilot", "Stop", ""}},
 		{name: "send failure", args: []string{"claude"}, stdin: stop, sendErr: errors.New("failed"), want: notification{"Claude Code", "Stop", "done"}, wantErr: true},
 		{name: "invalid payload", args: []string{"claude"}, stdin: "x", wantErr: true},
 		{name: "empty payload", args: []string{"codex"}, wantErr: true},
